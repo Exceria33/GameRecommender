@@ -15,8 +15,6 @@ class Node:
     def set_next_node(self, next_node):
         self.next_node = next_node
 
-
-
 class Linkedlist:
     def __init__(self, head_node = None):
         self.head_node = head_node
@@ -40,9 +38,39 @@ class Linkedlist:
             current_node = current_node.get_next_node()
 
 
-
-
-class Hashmaps:
+class Hashmap:
     def __init__(self, size):
-        self.size = size
+        self.array_size = size
         self.array = [Linkedlist() for i in range(size)]
+
+    def hash(self, key):
+        encoded_key = key.encode()
+        hash_key = sum(encoded_key)
+        return hash_key
+
+    def compress(self, hashed_key):
+        return hashed_key % self.array_size
+
+    def assign(self, key, value):
+        array_index = self.compress(self.hash(key))
+        linked_list_in_array = self.array[array_index]
+        game_node = Node(key, value)
+
+        linked_list_in_array.insert(game_node)
+
+    def retrieve(self, key):
+        array_index = self.compress(self.hash(key))
+        linked_list_in_array = self.array[array_index]
+
+        for entry in linked_list_in_array:
+            if entry[0] == key:
+                return entry[1]
+        return None
+
+    def remove(self, key):
+        array_index = self.compress(self.hash(key))
+        linked_list_in_array = self.array[array_index]
+        
+        for entry in linked_list_in_array:
+            if entry[0] == key:
+                entry[0], entry[1] = []
