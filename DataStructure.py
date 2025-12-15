@@ -15,11 +15,13 @@ class Node:
     def set_next_node(self, next_node):
         self.next_node = next_node
 
+
 class Linkedlist:
     def __init__(self, head_node = None):
         self.head_node = head_node
     
-    def insert(self, new_node):
+    def insert(self, value):
+        game_node = Node(value)
         current_node = self.head_node
         
         if not current_node:
@@ -28,7 +30,26 @@ class Linkedlist:
         while current_node:
             next_node = current_node.get_next_node()
             if not next_node:
-                current_node.set_next_node(new_node)
+                current_node.set_next_node(game_node)
+            current_node = next_node
+    
+    def remove_node(self, node):
+        current_node = self.head_node
+        
+        if not current_node:
+            return
+        
+        if current_node == node:
+            self.head_node = current_node.get_next_node()
+            return
+            
+        while current_node.get_next_node():
+            next_node = current_node.get_next_node()
+            
+            if next_node == node:
+                current_node.set_next_node(next_node.get_next_node())
+                return
+            
             current_node = next_node
     
     def __iter__(self):
@@ -38,39 +59,40 @@ class Linkedlist:
             current_node = current_node.get_next_node()
 
 
-class Hashmap:
+class Hashmaps:
     def __init__(self, size):
         self.array_size = size
         self.array = [Linkedlist() for i in range(size)]
-
+    
     def hash(self, key):
         encoded_key = key.encode()
         hash_key = sum(encoded_key)
         return hash_key
-
+    
     def compress(self, hashed_key):
         return hashed_key % self.array_size
-
+    
     def assign(self, key, value):
         array_index = self.compress(self.hash(key))
+        
         linked_list_in_array = self.array[array_index]
-        game_node = Node(key, value)
-
-        linked_list_in_array.insert(game_node)
-
+        linked_list_in_array.insert(value)
+    
     def retrieve(self, key):
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
-
-        for entry in linked_list_in_array:
-            if entry[0] == key:
-                return entry[1]
-        return None
-
+        
+        for current_node in linked_list_in_array:
+            node_value = current_node.get_value()
+            if node_value["name"] == key:
+                return node_value
+    
     def remove(self, key):
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
         
-        for entry in linked_list_in_array:
-            if entry[0] == key:
-                entry[0], entry[1] = []
+        for current_node in linked_list_in_array:
+            node_value = current_node.get_value()
+            if node_value["name"] == key:
+                linked_list_in_array.remove_node(current_node)
+                return
