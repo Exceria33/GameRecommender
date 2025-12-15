@@ -1,5 +1,5 @@
 import re
-from DataStructure import Node, Linkedlist, Hashmap
+from DataStructure import Node, Linkedlist, Hashmaps
 
 # Gets all the game details from the GameList.txt file
 # new entries can be added to the list (add newly added entries game genre to GamesGenre.py)
@@ -94,12 +94,10 @@ def print_game_details(game_list):
     for game in game_list:
         print(game_list[game])
 
-def create_hash_library():
-    game_data = get_game_details()
-    game_hash_library = Hashmap(len(game_data))
+def create_hash_library(game_data):
+    hash_library = Hashmaps(len(game_data))
     
     for game in game_data:
-        print(game_data[game])
-        game_hash_library.assign(game_data[game])
+        hash_library.assign(game, game_data[game])
     
-    return game_hash_library
+    return hash_library
