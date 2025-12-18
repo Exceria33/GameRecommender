@@ -1,7 +1,11 @@
 class Node:
-    def __init__(self, value):
+    def __init__(self, key, value):
+        self.key = key
         self.value = value
         self.next_node = None
+    
+    def get_key(self):
+        return self.key
     
     def get_value(self):
         return self.value
@@ -20,16 +24,18 @@ class Linkedlist:
     def __init__(self, head_node = None):
         self.head_node = head_node
     
-    def insert(self, value):
-        game_node = Node(value)
+    def insert(self, key, value):
+        print(f"Start insert of {value}")
+        game_node = Node(key, value)
         current_node = self.head_node
         
         if not current_node:
-            current_node = self.head_node
+            self.head_node = game_node
             
         while current_node:
             next_node = current_node.get_next_node()
             if not next_node:
+                print(f"Inserted value")
                 current_node.set_next_node(game_node)
             current_node = next_node
     
@@ -55,7 +61,7 @@ class Linkedlist:
     def __iter__(self):
         current_node = self.head_node
         while current_node:
-            yield current_node.get_value()
+            yield current_node
             current_node = current_node.get_next_node()
 
 
@@ -76,23 +82,24 @@ class Hashmaps:
         array_index = self.compress(self.hash(key))
         
         linked_list_in_array = self.array[array_index]
-        linked_list_in_array.insert(value)
+        print(f"Inserting value into linked list @ index: {array_index} for {key}")
+        linked_list_in_array.insert(key, value)
     
     def retrieve(self, key):
+        key = key.title()
+        print("Searching for: ", key)
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
         
         for current_node in linked_list_in_array:
-            node_value = current_node.get_value()
-            if node_value["name"] == key:
-                return node_value
+            print("current_node: ", current_node.get_key())
+            if current_node.get_key().lower() == key.lower():
+                return current_node
     
     def remove(self, key):
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
         
         for current_node in linked_list_in_array:
-            node_value = current_node.get_value()
-            if node_value["name"] == key:
-                linked_list_in_array.remove_node(current_node)
-                return
+            if current_node.get_key().lower() == key.lower():
+                return linked_list_in_array.remove_node(current_node)
