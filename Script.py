@@ -1,6 +1,5 @@
 import re
 from InputAndVerification import get_genre_input, get_user_input_yes_no
-#from DataStructure import Hashmaps
 from GameVarNames import *
 from CreateLibrary import get_game_details, print_game_details, create_hash_library
 from GamesGenre import game_genres, game_genre_tags
@@ -24,6 +23,18 @@ game_genre_tags:
 
 """
 
+def adding_genres(tags, genre):
+    # 2. Question if the user wants to see the genre list
+    see_genre_list(tags)
+    # 3. Get the input from the user for the genre searching then add it to the selected tags
+    genre_input = input_to_genre(tags, genre)
+    tags.append(genre_input)
+    print(f"Added {genre_input} to your Genre/Tag selection")
+    # 4. Offer to add more genres
+    more_input = add_more_genre()
+    if more_input:
+        return adding_genres(tags, genre)
+
 
 # Gets the user input for adding more genres
 def add_more_genre():
@@ -33,6 +44,15 @@ def add_more_genre():
         return True
     else:
         return False
+
+
+def search_games(save_game, tags, library):
+    for game in library:
+        if len(set(library[game]) & set(tags)) == len(tags):
+            save_game.append(game)
+    
+    for stuff in save_game:
+        print(stuff)
 
 
 def see_genre_list(exclude_genres):
@@ -117,26 +137,10 @@ def get_games_by_genre(genre):
 #     return remainder_tag_list
 
 
-def adding_genres(tags, hashed_game_genres):
-    # 2. Question if the user wants to see the genre list
-    see_genre_list(tags)
-    # 3. Get the input from the user for the genre searching then add it to the selected tags
-    genre_input = input_to_genre(tags, hashed_game_genres)
-    tags.append(genre_input)
-    print(f"Added {genre_input} to your Genre/Tag selection")
-    # 4. Offer to add more genres
-    more_input = add_more_genre()
-    if more_input:
-        return adding_genres(tags)
 
 
-def search_games(save_game, tags):
-    for game in game_genre_tags:
-        if len(set(game_genre_tags[game]) & set(tags)) == len(tags):
-            save_game.append(game)
-    
-    for stuff in save_game:
-        print(stuff)
+
+
 
 # As the function name suggests, this will greet the user on the start of the program
 def greeting():
@@ -146,17 +150,15 @@ def greeting():
 # This will function as the main function with calls to other functions
 def recommended_game():
     # Create the hashmap library of all the games and their data
-    game_genre_hashed_library = create_hash_library(game_genre_tags)
-    game_details_hashed_library = create_hash_library(get_game_details())
-    
-    
+    game_genre_hashed_library = create_hash_library(game_genre_tags, "genre_in_games")
+    game_details_hashed_library = create_hash_library(get_game_details(), "game_details")
     
     def program_main_loop():
         selected_games = []
         selected_tags = []
         
-        adding_genres(selected_tags, game_genre_hashed_library)
-        search_games(selected_games, selected_tags)
+        adding_genres(selected_tags, game_genres)
+        search_games(selected_games, selected_tags, game_genre_hashed_library)
         
         
         # just added this here to consider for later use
