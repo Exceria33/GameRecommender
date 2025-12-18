@@ -25,7 +25,6 @@ class Linkedlist:
         self.head_node = head_node
     
     def insert(self, key, value):
-        print(f"Start insert of {value}")
         game_node = Node(key, value)
         current_node = self.head_node
         
@@ -35,7 +34,6 @@ class Linkedlist:
         while current_node:
             next_node = current_node.get_next_node()
             if not next_node:
-                print(f"Inserted value")
                 current_node.set_next_node(game_node)
             current_node = next_node
     
@@ -82,17 +80,14 @@ class Hashmaps:
         array_index = self.compress(self.hash(key))
         
         linked_list_in_array = self.array[array_index]
-        print(f"Inserting value into linked list @ index: {array_index} for {key}")
         linked_list_in_array.insert(key, value)
     
     def retrieve(self, key):
         key = key.title()
-        print("Searching for: ", key)
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
         
         for current_node in linked_list_in_array:
-            print("current_node: ", current_node.get_key())
             if current_node.get_key().lower() == key.lower():
                 return current_node
     
