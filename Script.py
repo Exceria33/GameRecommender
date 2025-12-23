@@ -1,8 +1,7 @@
-import re
-from InputAndVerification import get_genre_input, get_user_input_yes_no
-from GameVarNames import *
+from InputAndVerification import get_genre_input, get_user_input_yes_no, get_user_input_direction
 from CreateLibrary import get_game_details, print_game_details, create_hash_library
-from GamesGenre import game_genres, game_genre_tags
+from GamesGenre import game_genres, genre_per_games, games_per_genre
+
 """
 Future doc strings here
 
@@ -23,162 +22,205 @@ game_genre_tags:
 
 """
 
-def adding_genres(tags, genre):
-    # 2. Question if the user wants to see the genre list
-    see_genre_list(tags)
-    # 3. Get the input from the user for the genre searching then add it to the selected tags
-    genre_input = input_to_genre(tags, genre)
-    tags.append(genre_input)
-    print(f"Added {genre_input} to your Genre/Tag selection")
-    # 4. Offer to add more genres
-    more_input = add_more_genre()
-    if more_input:
-        return adding_genres(tags, genre)
+# Create the hashmap library of all the games and their data
+game_per_genre_hashed_library = create_hash_library(games_per_genre)
+genre_per_games_hashed_library = create_hash_library(genre_per_games)
+game_details_hashed_library = create_hash_library(get_game_details())
 
+# Control libraries
+selected_games = []
+selected_tags = []
+available_tags = []
 
-# Gets the user input for adding more genres
-def add_more_genre():
-    print("\nDo you want to further define your search by adding more Genres/Tags?")
+def question_see_genre_list():
+    print("\nDo you wish to see the available Genre/Tag list?")
     input = get_user_input_yes_no()
     if input == "y":
-        return True
+        return see_genre_list()
+
+def see_genre_list(from_path=False):
+    print("\n ---- Game Genres/Tags: ----\n")
+    if len(selected_games) > 0:
+        update_available_tags()
+        for tag in available_tags:
+            print(tag)
     else:
-        return False
-
-
-def search_games(save_game, tags, library):
-    for game in library:
-        if len(set(library[game]) & set(tags)) == len(tags):
-            save_game.append(game)
-    
-    for stuff in save_game:
-        print(stuff)
-
-
-def see_genre_list(exclude_genres):
-    print("\nDo you wish to see the Genre/Tag list?")
-    input = get_user_input_yes_no()
-    if input == "y":
-        print("\n ---- Game Genres/Tags: ----\n")
         for genre in game_genres:
-            if genre not in exclude_genres:
-                print(genre)    
+            if genre not in selected_tags:
+                print(genre)
+    if from_path == False:
+        return adding_genres()
+    else:
+        return decide_path()
+
+def update_available_tags():
+    curr_games_genre = []
+    for game in selected_games:
+        if curr_games_genre is None:
+            curr_games_genre = genre_per_games_hashed_library[game]
+        else:
+            curr_games_genre = set(
+                genre_per_games_hashed_library.retrieve[game].get_value() + curr_games_genre
+            )
+    available_tags = curr_games_genre
+    return available_tags
+
+def adding_genres():
+    # 3. Get the input from the user for the genre searching then add it to the selected tags
+    if len(available_tags) < 1:
+        genre_input = input_to_genre(game_genres)
+    else:
+        print(available_tags)
+        genre_input = input_to_genre(available_tags)
+    selected_tags.append(genre_input)
+    print(f"Added -{genre_input}- to your Genre/Tag selection")
+    update_search_games()
+    print("Game List for your current Genre/Tags selection has been updated..")
+    # 4. Offer to add more genres
+    print("\nDo you want to add more Genres/Tags?")
+    more_input = get_user_input_yes_no()
+    if more_input == "y":
+        return adding_genres()
+    else:
+        return decide_path()
 
 
-def input_to_genre(exclude_genres, list_to_input=game_genres):
+def update_search_games():
+    selected_games.clear()
+    games_to_check = []
+    for genre in selected_tags:
+        genre_node = game_per_genre_hashed_library.retrieve(genre)
+        genre_game_list = genre_node.get_value()
+        if games_to_check is None or len(games_to_check) < 1:
+            games_to_check = genre_game_list
+        else:
+            games_to_check = set(genre_game_list) & set(games_to_check)
+
+    for game in games_to_check:
+        selected_games.append(game)
+
+
+def input_to_genre(list_to_input=game_genres):
     current_genre_options = []
     if len(current_genre_options) == 1:
         return current_genre_options[0]
-    
+
     input = get_genre_input(list_to_input)
     input_length = len(input)
-    
+
     for genre in list_to_input:
-        if genre not in exclude_genres:
+        if genre not in selected_tags:
             if genre not in current_genre_options:
                 if input == genre[:input_length].lower():
                     current_genre_options.append(genre)
-    
+
     #  Recursive Base Case exits when there is only one selected Genre/Tag
     if len(current_genre_options) == 1:
-        print("current_genre_options[0]: ", current_genre_options[0])
         return current_genre_options[0]
-    
+
     # Prints out the current genre options for the user to see and select from
     for genre in current_genre_options:
         print(genre)
-    
+
     # Recursive Steps repeats if there is not only one Genre/Tag in the current genre selection/options
     if len(current_genre_options) != 1:
-        return input_to_genre(exclude_genres, current_genre_options)
+        return input_to_genre(current_genre_options)
 
 
-def see_current_tag_selection(tag_list):
+def see_current_tag_selection(selected_tags):
     print("\nDo you wish to see your current Genre/Tag selection?")
     input = get_user_input_yes_no()
     if input == "y":
-        for tag in tag_list:
+        for tag in selected_tags:
             print(tag)
 
 
 # This will retrieve a game or a list of games based on the input genre
-def get_games_by_genre(genre):
-    game_by_genre_selection = []
-    genre_selection = input_to_genre(genre)
-    for tag in genre_selection:
-        for game in game_genre_tags:
-            if tag in game_genre_tags[game]:
-                game_by_genre_selection.append(game)
-    return game_by_genre_selection
+def print_selected_game_details(testing=False):
+    print("\n+++++++++++++++++++++++++++++++++")
+    print("Here are your Recommended games: ")
+    print("+++++++++++++++++++++++++++++++++\n")
+
+    for game in selected_games:
+        # print("searching for: ", game)
+        game_node = game_details_hashed_library.retrieve(game)
+        game_details = game_node.get_value()
+        game_name = game_details["Name"]
+        game_achievements = game_details["Achievements"]
+        game_size = game_details["Size"]
+
+        print("Game Name: ", game_name)
+        print("Game Achievements: ", game_achievements)
+        print("Game Size: ", game_size, "\n")
+
+    print("+++++++++++++++++++++++++++++++++")
+    if testing == False:
+        return decide_path()
 
 
-# def find_games_details(game_names):
-    
-#     for game_name in game_names:
-#         pass
-
-# # This will neatly print the games in a sorted orientation of your choosing
-# def print_game_list(game_list, sorting="a"):
-#     current_game_selection = get_games_by_genre(game_list)
-#     if sorting == "a":
-#         current_game_selection.sort()
-#     else:
-#         current_game_selection.sort(reverse=True)
-#     for game in current_game_selection:
-#         print(game)
-
-# def make_remainder_genre_list(selected_games):
-#     remainder_tag_list = []
-#     for game in game_genre_tags:
-#         if game not in selected_games:
-#             for genre in game:
-#                 if genre not in remainder_tag_list:
-#                     remainder_tag_list.append(genre)
-#     return remainder_tag_list
-
-
+def decide_path():
+    print("\nHow do you wish to proceed?\nChoose between the following:")
+    print("(1) - See your current selected Genre/Tags")
+    print("(2) - Add more genre options to your search")
+    print("(3) - Show games for your selected Genre/Tags")
+    print("(4) - Search for another game")
+    print("(5) - Exit the app")
+    get_direction = int(get_user_input_direction())
+    match get_direction:
+        case 1:
+            return see_genre_list(True)
+        case 2:
+            return adding_genres()
+        case 3:
+            return print_selected_game_details()
+        case 4:
+            selected_games.clear()
+            selected_tags.clear()
+            available_tags.clear()
+            return recommended_game()
+        case 5:
+            print("Thank you for using the Game Recommender Program\nNow Exiting...")
+            return exit()
 
 
-
-
-
-# As the function name suggests, this will greet the user on the start of the program
+# This will greet the user on the start of the program
 def greeting():
-    print("Welcome to the Game Recommender Program\nThis program will help you find a game based on Genre/Tag of your choosing")
+    print("Welcome to the Game Recommender Program\nThis program will guide you to find a game based on the Genre or Tags of your choosing")
 
 
 # This will function as the main function with calls to other functions
-def recommended_game():
-    # Create the hashmap library of all the games and their data
-    game_genre_hashed_library = create_hash_library(game_genre_tags, "genre_in_games")
-    game_details_hashed_library = create_hash_library(get_game_details(), "game_details")
-    
+def recommended_game(new_run=True):
+
+    # This function is a repeatable main without the greeting
     def program_main_loop():
-        selected_games = []
-        selected_tags = []
-        
-        adding_genres(selected_tags, game_genres)
-        search_games(selected_games, selected_tags, game_genre_hashed_library)
-        
-        
-        # just added this here to consider for later use
-        # option_list = list(set(game_genres) - list(set(current_character_genres)))
-        
-    def restart_program():
-        print("Do you wish to restart the program?\n")
-        input = get_user_input_yes_no()
-        if input == "y":
-            restart = program_main_loop()
-            return restart
-        else:
-            print("Thank you for using the Game Recommender Program\nNow Exiting...")
-            exit()
-    
-    # 1. Welcome the user
-    greeting()
-    # 1.1 Start the main loop that can be repeated if the user wants to search other games without the welcome message every time
-    program_main_loop()
-    
+        # 2. Question if the user wants to see the genre list
+        question_see_genre_list()
+        adding_genres()
+
+    if new_run == True:
+        # 1. Welcome the user
+        greeting()
+        question_see_genre_list()
+        adding_genres()
+        # 1.1 Start the main loop that can be repeated if the user wants to search other games without the welcome message every time
+
+    else:
+        program_main_loop()
+
+
+def testing():
+    genre_keys = games_per_genre.keys()
+    for genre in genre_keys:
+        print("\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        print("---checking games for genre: ", genre)
+        print("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n")
+        selected_tags.append(genre)
+        update_search_games()
+        print_selected_game_details(True)
+        selected_tags.clear()
+        selected_games.clear()
+
 
 if __name__ == "__main__":
-    recommended_game()
+    # testing()
+    recommended_game(True)
