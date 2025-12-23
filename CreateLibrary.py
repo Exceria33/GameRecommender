@@ -50,8 +50,9 @@ def get_game_details(request_all = True):
             
             # Check if game is already added in game_details dictionary and update details accordingly
             if not game_name in game_details.keys():
+                game_name = game_name.title()
                 game_names.append(lines[i])
-                game_details[game_name] = {"Name":game_name.title()}
+                game_details[game_name] = {"Name":game_name}
             
             # Final conditions before adding the information to the game_details dictionary
             if not game_acievements == "None":
@@ -60,6 +61,7 @@ def get_game_details(request_all = True):
                 game_details[game_name]["Achievements"] = "None"
             if not game_size == "None":
                 game_details[game_name]["Size"] = game_size
+        
     
     # Return information as per input
     if request_all == True:
@@ -98,6 +100,7 @@ def create_hash_library(game_data):
     hash_library = Hashmaps(len(game_data))
     
     for game in game_data:
+        # print("Game assigning: ", game)
         hash_library.assign(game, game_data[game])
     
     return hash_library

@@ -67,34 +67,37 @@ class Hashmaps:
     def __init__(self, size):
         self.array_size = size
         self.array = [Linkedlist() for i in range(size)]
-    
+
     def hash(self, key):
         encoded_key = key.encode()
         hash_key = sum(encoded_key)
         return hash_key
-    
+
     def compress(self, hashed_key):
         return hashed_key % self.array_size
-    
+
     def assign(self, key, value):
+        key = key.title()
+
         array_index = self.compress(self.hash(key))
-        
+
         linked_list_in_array = self.array[array_index]
         linked_list_in_array.insert(key, value)
-    
+
     def retrieve(self, key):
         key = key.title()
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
-        
         for current_node in linked_list_in_array:
-            if current_node.get_key().lower() == key.lower():
+
+            if current_node.get_key().title() == key:
                 return current_node
-    
+
     def remove(self, key):
+        key = key.title()
         array_index = self.compress(self.hash(key))
         linked_list_in_array = self.array[array_index]
-        
+
         for current_node in linked_list_in_array:
-            if current_node.get_key().lower() == key.lower():
+            if current_node.get_key() == key():
                 return linked_list_in_array.remove_node(current_node)
