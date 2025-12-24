@@ -1,16 +1,28 @@
+"""Utilities to parse the GameList file and build in-memory game libraries.
+
+This module exposes helpers to load games from `GameList.txt` and produce
+structures used by the interactive recommender.
+"""
 import re
 from DataStructure import Node, Linkedlist, Hashmaps
 
-# Gets all the game details from the GameList.txt file
-# new entries can be added to the list (add newly added entries game genre to GamesGenre.py)
-def get_game_details(request_all = True):
+def get_game_details(request_all=True):
+    """Parse 'GameList.txt' and return game data.
+
+    Args:
+        request_all (bool): If True return a dict mapping game names to detail dicts.
+                            If False, return a list of game names.
+
+    Returns:
+        dict or list: Game details mapping (when request_all=True) or list of names.
+    """
     game_details = {}
     game_names = []
-    
+
     with open("GameList.txt", "r") as game_list:
         lines = game_list.readlines()
         game_name = ""
-        
+
         # Read through every line to get the required information
         # information broken up into 3 value types:
         # - Game Name
@@ -26,20 +38,20 @@ def get_game_details(request_all = True):
                     game_name = game_name.replace("™", "")
                     game_name = game_name.replace("®", "")
                     game_name = game_name.replace("—", "")
-            
+
             # Reset variables on new line read
             game_size = "None"
             achievement_temp = "None"
             game_acievements = "None"
-            
-            # Find and update game achievement details and store in a temp variable 
+
+            # Find and update game achievement details and store in a temp variable
             if re.search(r"(\d+)/(None|\d+)", lines[i]):
                 achievement_temp = lines[i].strip("\n")
-            
+
             # Find and update game size details
             if re.search(r"(\b\d+\.?\d*)\s(MB|GB)\b", lines[i]):
                 game_size = lines[i].strip("\n")
-            
+
             # Condition for game achievments to set only the total amount of achievements available
             if achievement_temp == "None":
                 game_acievements = "None"
@@ -47,13 +59,13 @@ def get_game_details(request_all = True):
                 game_acievements = achievement_temp[-2:].strip("\n")
             elif len(achievement_temp) > 5:
                 game_acievements = achievement_temp[-3:].strip("\n")
-            
+
             # Check if game is already added in game_details dictionary and update details accordingly
             if not game_name in game_details.keys():
                 game_name = game_name.title()
-                game_names.append(lines[i])
+                game_names.append(game_name)
                 game_details[game_name] = {"Name":game_name}
-            
+
             # Final conditions before adding the information to the game_details dictionary
             if not game_acievements == "None":
                 game_details[game_name]["Achievements"] = game_acievements
@@ -61,8 +73,7 @@ def get_game_details(request_all = True):
                 game_details[game_name]["Achievements"] = "None"
             if not game_size == "None":
                 game_details[game_name]["Size"] = game_size
-        
-    
+
     # Return information as per input
     if request_all == True:
         return game_details 
