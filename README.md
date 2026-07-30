@@ -7,14 +7,12 @@ Type letters to filter genres, build a selection, and get recommended games from
 - Filter genres/tags by typing one or more letters
 - Combine multiple genres/tags to narrow results
 - Print game details (name, achievements, size)
-- Unit tests and a smoke test to validate core behavior
 
 ## Quickstart — Run locally 
 1. Create and activate a virtual environment:
    - python -m venv .venv
    - source .venv/bin/activate  (Linux/macOS) or `.venv\Scripts\activate` (Windows)
-2. (Optional) Install dependencies (none required for core, add any test/dev deps to a requirements file)
-3. Run the program:
+2. Run the program:
    - python Script.py
    - Follow prompts to view genres, select tags, and show matching games
 
@@ -36,10 +34,6 @@ python -m unittest discover -v -s ./tests -p "test_*.py"
 - `GameList.txt` — source list of games and details  
 - `tests/` — unit tests (run with unittest discover)
 
-## Notes & TODOs 
-- Add a license if you plan to publish (e.g., MIT).  
-- Consider adding docstring linting or CI (e.g., GitHub Actions) to run tests automatically.  
-- Consider refactoring globals into a Recommender class for easier unit testing.
 ## License
 This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the `LICENSE` file for details.
 
@@ -49,5 +43,3 @@ This project is licensed under the GNU General Public License v3.0 (GPL-3.0). Se
 Thank you for your interest, but this project is not accepting contributions at this time. If you have questions about the code or want to discuss approaches, please open an issue or contact the author.
 
 ---
-
-Would you like me to also add CI (GitHub Actions) to run tests on push, or add docstring linting (pydocstyle)? Feel free to pick one.
